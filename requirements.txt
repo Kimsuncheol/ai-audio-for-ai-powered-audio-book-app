@@ -1,0 +1,33 @@
+# Core Framework
+fastapi==0.128.8
+uvicorn[standard]==0.40.0
+python-multipart==0.0.22
+
+# Database
+sqlalchemy==2.0.36
+aiofiles==24.1.0
+
+# PDF Processing
+PyMuPDF==1.25.5
+ocrmypdf==16.10.2
+Pillow==11.1.0
+
+# Text-to-Speech
+pyttsx3==2.98
+# Note: RealtimeTTS requires Python <3.13. Switch to Python 3.11/3.12 to use RealtimeTTS
+# For now, we'll use pyttsx3 which works offline and is compatible with Python 3.13
+
+# Audio Processing
+pydub==0.25.1
+soundfile==0.12.1
+
+# Utilities
+python-dotenv==1.2.1
+pydantic==2.12.5
+pydantic-settings==2.12.0
+nltk==3.9.1
+
+# Testing
+pytest==8.4.0
+pytest-asyncio==0.25.2
+httpx==0.28.1
