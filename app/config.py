@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
 
-    # Database
-    DATABASE_URL: str = "sqlite:///./audiobook.db"
+    # Database - Firebase
+    FIREBASE_CREDENTIALS_PATH: str = "./firebase-credentials.json"
 
     # Storage
     STORAGE_PATH: str = "./storage"

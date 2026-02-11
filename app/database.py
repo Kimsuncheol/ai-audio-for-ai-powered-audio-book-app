@@ -1,59 +1,58 @@
 # app/database.py
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy.orm import declarative_base
+import firebase_admin
+from firebase_admin import credentials, firestore
 from app.config import settings
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
-# Convert SQLite URL to async version
-database_url = settings.DATABASE_URL
-if database_url.startswith("sqlite:///"):
-    database_url = database_url.replace("sqlite:///", "sqlite+aiosqlite:///")
-
-# Create async engine
-engine = create_async_engine(
-    database_url,
-    echo=settings.DEBUG,
-    future=True
-)
-
-# Create async session factory
-AsyncSessionLocal = async_sessionmaker(
-    engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-    autocommit=False,
-    autoflush=False
-)
-
-# Base class for models
-Base = declarative_base()
+# Global Firestore client
+db = None
 
 
-async def init_db():
-    """Initialize database - create all tables"""
+def init_firebase():
+    """Initialize Firebase app and Firestore client"""
+    global db
+
     try:
-        async with engine.begin() as conn:
-            # Import all models here to ensure they're registered
-            from app.models import book, voice_settings
+        # Check if Firebase is already initialized
+        if firebase_admin._apps:
+            logger.info("Firebase already initialized")
+            db = firestore.client()
+            return db
 
-            # Create all tables
-            await conn.run_sync(Base.metadata.create_all)
-            logger.info("Database tables created successfully")
+        # Initialize Firebase
+        cred_path = settings.FIREBASE_CREDENTIALS_PATH
+
+        if not os.path.exists(cred_path):
+            logger.warning(
+                f"Firebase credentials file not found at {cred_path}. "
+                "Using application default credentials or emulator."
+            )
+            # Try to use application default credentials or emulator
+            firebase_admin.initialize_app()
+        else:
+            cred = credentials.Certificate(cred_path)
+            firebase_admin.initialize_app(cred)
+
+        db = firestore.client()
+        logger.info("Firebase initialized successfully")
+        return db
+
     except Exception as e:
-        logger.error(f"Error initializing database: {e}")
+        logger.error(f"Error initializing Firebase: {e}")
         raise
 
 
-async def get_db():
-    """Dependency for getting database session"""
-    async with AsyncSessionLocal() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
-        finally:
-            await session.close()
+def get_db():
+    """Get Firestore database client"""
+    global db
+    if db is None:
+        init_firebase()
+    return db
+
+
+# Collection names
+BOOKS_COLLECTION = "books"
+VOICE_SETTINGS_COLLECTION = "voice_settings"

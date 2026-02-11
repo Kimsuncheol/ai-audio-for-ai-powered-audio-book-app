@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import logging
 from app.config import settings
-from app.database import init_db
+from app.database import init_firebase
 
 # Configure logging
 logging.basicConfig(
@@ -19,8 +19,8 @@ async def lifespan(app: FastAPI):
     """Lifecycle manager for FastAPI app"""
     # Startup
     logger.info("Starting AI Audiobook Backend...")
-    await init_db()
-    logger.info("Database initialized")
+    init_firebase()
+    logger.info("Firebase Firestore initialized")
     yield
     # Shutdown
     logger.info("Shutting down AI Audiobook Backend...")
@@ -63,8 +63,11 @@ async def root():
     }
 
 
-# TODO: Import and mount routers here once they're created
-# from app.api import books, audio, voices
-# app.include_router(books.router, prefix="/api/v1", tags=["books"])
+# Mount API routers
+from app.api import books, voices
+app.include_router(books.router, prefix="/api/v1", tags=["books"])
+app.include_router(voices.router, prefix="/api/v1", tags=["voices"])
+
+# TODO: Mount audio router when WebSocket streaming is implemented
+# from app.api import audio
 # app.include_router(audio.router, prefix="/api/v1", tags=["audio"])
-# app.include_router(voices.router, prefix="/api/v1", tags=["voices"])
